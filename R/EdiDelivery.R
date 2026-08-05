@@ -15,6 +15,8 @@ EdiDeliveryUploadServer <- function(input, output, session, dms_token, erp_token
 
   files_EdiDelivery = tsui::var_file('files_EdiDelivery')
 
+  text_EdiDelivery_FBillNo = tsui::var_text('text_EdiDelivery_FBillNo')
+
   shiny::observeEvent(input$btn_EdiDelivery_upload, {
 
     filename=files_EdiDelivery()
@@ -49,6 +51,36 @@ EdiDeliveryUploadServer <- function(input, output, session, dms_token, erp_token
     }
 
   })
+
+
+
+
+  #删除按钮
+
+  shiny::observeEvent(input$btn_EdiDelivery_delete, {
+
+    FDeliveryNoteNumber = text_EdiDelivery_FBillNo()
+
+
+    data = mdlEdiDeliveryPkg::EdiDelivery_delete(erp_token = erp_token,FDeliveryNoteNumber =FDeliveryNoteNumber )
+
+    msg = as.character(data)
+
+
+    tsui::pop_notice(msg)
+
+
+
+
+
+
+
+
+  })
+
+
+
+
 }
 
 
