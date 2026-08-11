@@ -17,6 +17,13 @@ EdiDeliveryUploadServer <- function(input, output, session, dms_token, erp_token
 
   text_EdiDelivery_FBillNo = tsui::var_text('text_EdiDelivery_FBillNo')
 
+
+  text_EdiDelivery_FBillNo_view = tsui::var_text('text_EdiDelivery_FBillNo_view')
+
+
+
+
+
   shiny::observeEvent(input$btn_EdiDelivery_upload, {
 
     filename=files_EdiDelivery()
@@ -35,6 +42,22 @@ EdiDeliveryUploadServer <- function(input, output, session, dms_token, erp_token
 
       data = as.data.frame(data)
       data = tsdo::na_standard(data)
+
+      colnames(data) <- c(
+        "PI",                    # PI#
+        "PO",                    # PO#
+        "Item",                  # Item (无特殊字符，保留)
+        "Customer_Name",         # Customer name
+        "POIssue_Date",          # POIssue Date
+        "Loadedup_Notification_No", # Loadedup Notification No.
+        "ETA",                   # ETA (无特殊字符，保留)
+        "SSCC_Code",             # SSCC code
+        "Material_Code",         # material code
+        "Material",              # material (无特殊字符，保留)
+        "QTY",                   # QTY (无特殊字符，保留)
+        "UNIT",                  # UNIT (无特殊字符，保留)
+        "Batch_No"               # Batch No.
+      )
 
 
 
@@ -71,15 +94,24 @@ EdiDeliveryUploadServer <- function(input, output, session, dms_token, erp_token
 
 
 
-
-
-
-
-
   })
 
 
+  #查询按钮
 
+  shiny::observeEvent(input$btn_EdiDelivery_view, {
+
+    FDeliveryNoteNumber = text_EdiDelivery_FBillNo_view()
+
+
+    data = mdlEdiDeliveryPkg::EdiDelivery_view(erp_token = erp_token,FDeliveryNoteNumber =FDeliveryNoteNumber )
+
+    tsui::run_dataTable2(id ='EdiDelivery_resultView' ,data =data )
+
+
+    tsui::run_download_xlsx(id = 'dl_EdiDelivery',data =data ,filename = '外贸发货明细.xlsx')
+
+  })
 
 }
 
